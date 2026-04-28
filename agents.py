@@ -67,7 +67,7 @@ class ExtractionResult(BaseModel):
     facts:    list[Fact]   = Field(default_factory=list,
         description="Verified facts. Every fact MUST have a non-empty quote field.")
     entities: list[Entity] = Field(default_factory=list,
-        description="New entities to investigate (people, companies, LLCs)")
+        description="Every entity mentioned in facts. You MUST assign exactly one of these types: PERSON, ORGANIZATION, COMPANY, FLAG, LOCATION, EVENT, ASSET, VALUE, CONCEPT")
 
 
 class RiskResult(BaseModel):
@@ -101,7 +101,7 @@ def _run_parallel_searches(plan: QueryPlan, state: State, emit: Callable, iterat
         for tool, query, future in tasks:
             try:
                 text = future.result(timeout=25)
-                status = "ok" if text and len(text) > 50 else "empty"
+                status = "ok" if text and len(text) > 10 else "empty"
                 log.info(f"  [{tool.upper()}] {query[:60]} -> {len(text)} chars ({status})")
                 emit(event="query_executed", tool=tool, query=query,
                      iteration=iteration, result_chars=len(text), status=status)
@@ -298,7 +298,9 @@ EXTRACTION RULES:
 14. ALWAYS extract: suspensions, bans, license revocations with exact dates and durations.
 15. ALWAYS extract: locations/addresses of target and associates.
 16. ALWAYS extract: plea deals, settlements, restitution orders with exact amounts.
-17. ALWAYS extract: continued operation after license revocation or suspension."""
+17. ALWAYS extract: continued operation after license revocation or suspension.
+18. IMPORTANT: For every fact, you MUST explicitly provide the 'subject_type' and 'object_type'. They MUST be exactly one of: PERSON, ORGANIZATION, COMPANY, FLAG, LOCATION, EVENT, ASSET, VALUE, CONCEPT. If the object is a dollar amount, use VALUE. If it is a financial product, use ASSET. NEVER make the subject and object the exact same entity.
+19. NO COMPOUND ENTITIES: NEVER use 'and' or 'or' to combine multiple people, companies, or concepts into a single subject or object. You must split them into completely separate, atomic facts. (e.g., Instead of 'John and Jane -> own -> Company', output two facts: 'John -> owns -> Company' AND 'Jane -> owns -> Company')."""
 
     human = "Primary target: {target}\n\nExisting facts (no duplicates):\n{existing}\n\nSOURCE TEXT:\n{raw}"
     prompt = ChatPromptTemplate.from_messages([("system", system), ("human", human)])
@@ -329,6 +331,10 @@ EXTRACTION RULES:
     for f in result.facts:
         if not f.quote or len(f.quote.strip()) < 8:
             continue
+        # Drop self-looping hallucinations
+        if is_same_entity(f.subject, f.object):
+            log.info(f"FACT SKIP (self-loop): {f.subject} -> {f.relation} -> {f.object}")
+            continue
         # Entity-resolved dedup: treat facts with same relation and same-entity subject/object as duplicates
         if any(
             is_same_entity(ef.subject, f.subject)
@@ -354,6 +360,9 @@ EXTRACTION RULES:
         if is_duplicate_queue_entry(e.name, known_names):
             log.info(f"ENTITY SKIP (duplicate): {e.name}")
             continue
+        
+        e.searched = False  # <--- Fix: Override LLM hallucination
+        
         state.queue.append(e)
         known_names.append(e.name)
         new_ents += 1

@@ -29,6 +29,18 @@ def _mongo():
         log.warning(f"MongoDB unavailable: {e}")
         return None
 
+def mongo_delete_run(run_id: str) -> bool:
+    db = _mongo()
+    if db is None:
+        return False
+    try:
+        db["runs"].delete_one({"run_id": run_id})
+        log.info(f"MongoDB: run {run_id} deleted.")
+        return True
+    except Exception as e:
+        log.warning(f"MongoDB delete failed: {e}")
+        return False
+
 
 def mongo_save_run(run_id: str, request: dict, events: list[dict]) -> bool:
     db = _mongo()

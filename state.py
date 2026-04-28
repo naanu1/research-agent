@@ -103,8 +103,10 @@ class Entity(BaseModel):
 
 class Fact(BaseModel):
     subject:    str
+    subject_type: str = Field("ENTITY", description="Must be exactly one of: PERSON, ORGANIZATION, COMPANY, FLAG, LOCATION, EVENT, ASSET, VALUE, CONCEPT")
     relation:   str
     object:     str
+    object_type: str = Field("ENTITY", description="Must be exactly one of: PERSON, ORGANIZATION, COMPANY, FLAG, LOCATION, EVENT, ASSET, VALUE, CONCEPT")
     confidence: float = 0.75
     source_url: str = ""
     quote:      str = ""

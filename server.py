@@ -23,7 +23,7 @@ from state import State, Entity
 from graph import run as run_graph
 from config import PRIMARY_MODEL, EVALUATOR_MODEL
 from main import get_aliases, extract_org
-from db import mongo_save_run, mongo_get_history, mongo_get_run, neo4j_save_graph, check_connections
+from db import mongo_save_run, mongo_get_history, mongo_get_run, neo4j_save_graph, check_connections, mongo_delete_run
 
 log = logging.getLogger("server")
 
@@ -61,6 +61,16 @@ def _make_complete_event(final: State) -> dict:
     node_map: dict[str, str] = {}
     nodes, edges = [], []
 
+    # Building a comprehensive name -> type map from all entities discovered
+    type_map = {final.target: "PERSON"}
+    # Gather types from all entities ever extracted
+    for ent in final.queue:
+        type_map[ent.name] = ent.type.upper()
+    
+    # Also look at facts to find any target aliases
+    for alias in final.aliases:
+        type_map[alias] = "PERSON"
+
     def nid(name: str) -> str:
         if name not in node_map:
             node_map[name] = str(len(node_map) + 1)
@@ -72,7 +82,13 @@ def _make_complete_event(final: State) -> dict:
             continue
         for nm in [f.subject, f.object]:
             if nm and nid(nm) not in [n["id"] for n in nodes]:
-                nodes.append({"id": nid(nm), "name": nm, "type": "ENTITY", "primary": False})
+                # Lookup type assigned by LLM explicitly in the fact
+                ntype = f.subject_type if nm == f.subject else f.object_type
+                # Fallback to queue type_map if fact missed it
+                if not ntype or ntype == "ENTITY":
+                    ntype = type_map.get(nm, "ENTITY")
+                
+                nodes.append({"id": nid(nm), "name": nm, "type": ntype.upper(), "primary": False})
         if f.subject and f.object:
             edges.append({"from": nid(f.subject), "to": nid(f.object),
                           "relation": f.relation, "confidence": f.confidence,
@@ -231,6 +247,15 @@ def get_run(run_id: str):
     if not f.exists():
         raise HTTPException(status_code=404, detail="Run not found")
     return json.loads(f.read_text(encoding="utf-8"))
+
+
+@app.delete("/api/runs/{run_id}")
+def delete_run(run_id: str):
+    mongo_delete_run(run_id)
+    f = RUNS_DIR / f"{run_id}.json"
+    if f.exists():
+        f.unlink()
+    return {"status": "success", "run_id": run_id}
 
 
 @app.get("/api/db-status")

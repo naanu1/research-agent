@@ -33,8 +33,8 @@ NEO4J_DATABASE = os.getenv("NEO4J_DATABASE", "neo4j")
 
 PRIMARY_MODEL   = "gemini-3.1-flash-lite-preview"
 EVALUATOR_MODEL = "gemini-3.1-flash-lite-preview"
-FALLBACK_MODEL  = "meta-llama/llama-4-scout-17b-16e-instruct"
+FALLBACK_MODEL  = "llama-3.3-70b-versatile"
 
 MAX_ITERATIONS   = 8
-STAGNATION_LIMIT = 3   # stop if last N iters found 0 new entities AND no high-pri left
+STAGNATION_LIMIT = 3  
 MIN_CONFIDENCE   = 0.60

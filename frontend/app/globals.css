@@ -1,18 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0d1117;
-  --surface: #161b22;
-  --surface2: #1c2128;
-  --border: #30363d;
-  --text: #e6edf3;
-  --muted: #8b949e;
-  --accent: #1f6feb;
-  --critical: #f85149;
-  --high: #ff7b72;
-  --medium: #e3b341;
-  --low: #56d364;
-  --clean: #58a6ff;
+  /* Premium Monochromatic / Classic Ivory & Charcoal */
+  --bg: #fcfcfb;         /* Barely off-white, classic warm paper feel */
+  --surface: #ffffff;    /* Pure white for cards */
+  --surface2: #f4f4f5;   /* Light gray for active states */
+  --border: #e4e4e7;     /* Soft border */
+  --text: #18181b;       /* Deep Charcoal (Zinc 900) - The single dark color */
+  --muted: #71717a;      /* Zinc 500 */
+  
+  --accent: #000000;     /* Pure Black for heavy accents */
+  --accent-glow: rgba(0, 0, 0, 0.1);
+  
+  /* Monochromatic Risk Scale */
+  --critical: #000000;   /* Pure Black */
+  --high: #3f3f46;       /* Dark Gray */
+  --medium: #71717a;     /* Medium Gray */
+  --low: #a1a1aa;        /* Light Gray */
+  --clean: #18181b;      /* Charcoal */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -20,54 +25,61 @@
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", serif; /* Added serif fallback for classic feel if desired, though sans is cleaner */
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: var(--surface); }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
 
-@keyframes pulse-dot {
-  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
-  40%            { transform: scale(1);   opacity: 1;   }
-}
 @keyframes slide-in {
-  from { opacity: 0; transform: translateY(-8px); }
+  from { opacity: 0; transform: translateY(-4px); }
   to   { opacity: 1; transform: translateY(0);    }
 }
 @keyframes fade-in {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-@keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position:  200% 0; }
+
+/* Elegant minimalist waveform animation for "agentic" feel */
+.ai-waveform {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 14px;
+}
+.ai-waveform span {
+  display: block;
+  width: 3px;
+  background: var(--text);
+  border-radius: 2px;
+  animation: waveform 1s ease-in-out infinite;
+}
+.ai-waveform span:nth-child(1) { animation-delay: 0.0s; }
+.ai-waveform span:nth-child(2) { animation-delay: 0.15s; }
+.ai-waveform span:nth-child(3) { animation-delay: 0.3s; }
+.ai-waveform span:nth-child(4) { animation-delay: 0.45s; }
+
+@keyframes waveform {
+  0%, 100% { height: 4px; opacity: 0.4; }
+  50% { height: 14px; opacity: 1; }
 }
 
-.animate-slide-in { animation: slide-in 0.3s ease both; }
-.animate-fade-in  { animation: fade-in  0.4s ease both; }
-
-.thinking-dot {
-  display: inline-block;
-  width: 5px; height: 5px; border-radius: 50%;
-  background: var(--accent);
-  animation: pulse-dot 1.4s infinite ease-in-out;
-}
-.thinking-dot:nth-child(2) { animation-delay: 0.2s; }
-.thinking-dot:nth-child(3) { animation-delay: 0.4s; }
-
+/* A premium subtle shimmer for loading states */
 .shimmer {
-  background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%);
+  background: linear-gradient(90deg, transparent 25%, rgba(0,0,0,0.03) 50%, transparent 75%);
   background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+  animation: shimmer 2s infinite linear;
 }
 
-.badge-CRITICAL { background: rgba(248,81,73,0.15);  color: var(--critical); border: 1px solid rgba(248,81,73,0.3);  }
-.badge-HIGH     { background: rgba(255,123,114,0.15); color: var(--high);     border: 1px solid rgba(255,123,114,0.3); }
-.badge-MEDIUM   { background: rgba(227,179,65,0.15);  color: var(--medium);   border: 1px solid rgba(227,179,65,0.3);  }
-.badge-LOW      { background: rgba(86,211,100,0.15);  color: var(--low);      border: 1px solid rgba(86,211,100,0.3);  }
-.badge-CLEAN    { background: rgba(88,166,255,0.15);  color: var(--clean);    border: 1px solid rgba(88,166,255,0.3);  }
-.badge-RUNNING  { background: rgba(31,111,235,0.15);  color: var(--accent);   border: 1px solid rgba(31,111,235,0.3);  }
+/* Monochromatic Badges */
+.badge-CRITICAL { background: var(--critical); color: #ffffff; border: 1px solid var(--critical); }
+.badge-HIGH     { background: var(--high);     color: #ffffff; border: 1px solid var(--high); }
+.badge-MEDIUM   { background: var(--surface2); color: var(--medium); border: 1px solid var(--border); }
+.badge-LOW      { background: transparent;     color: var(--muted); border: 1px solid var(--border); }
+.badge-CLEAN    { background: transparent;     color: var(--clean); border: 1px solid var(--border); }
+.badge-RUNNING  { background: var(--surface);  color: var(--accent); border: 1px dashed var(--muted); }

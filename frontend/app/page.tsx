@@ -16,46 +16,39 @@ interface RunParams {
 }
 
 const MODELS = [
-  { id: "gemini-3.1-flash-lite-preview", label: "Gemma 4 26B (Primary)" },
-  { id: "llama-3.1-8b-instant", label: "LLaMA 4 Scout (Groq)" },
+  { id: "gemini-3.1-flash-lite-preview", label: "gemini-3.1-flash-lite-preview" },
+  { id: "llama-3.1-8b-instant", label: "Groq (llama-3.3-70b-versatile)" },
 ];
 const AGENT_META = {
-  researcher: { icon: "R", color: "#388bfd", label: "Researcher" },
-  analyst: { icon: "A", color: "#a371f7", label: "Analyst" },
-  evaluator: { icon: "E", color: "#3fb950", label: "Evaluator" },
+  researcher: { icon: "R", color: "#18181b", label: "Researcher" },
+  analyst: { icon: "A", color: "#3f3f46", label: "Analyst" },
+  evaluator: { icon: "E", color: "#71717a", label: "Evaluator" },
 } as const;
 
 const NODE_COLORS: Record<string, { bg: string; border: string; font: string }> = {
-  PERSON: { bg: "#1a3a5c", border: "#388bfd", font: "#58a6ff" },
-  ORGANIZATION: { bg: "#2d1b4e", border: "#a371f7", font: "#c084fc" },
-  COMPANY: { bg: "#2d1b4e", border: "#a371f7", font: "#c084fc" },
-  FLAG: { bg: "#4a1f1f", border: "#f85149", font: "#ff6b6b" },
-  LOCATION: { bg: "#1a3a2a", border: "#3fb950", font: "#56d364" },
-  EVENT: { bg: "#3a2a10", border: "#e3b341", font: "#f0c040" },
-  DEFAULT: { bg: "#21262d", border: "#484f58", font: "#8b949e" },
+  PERSON: { bg: "#f0fdfa", border: "#0d9488", font: "#115e59" },     // Muted Teal
+  ORGANIZATION: { bg: "#fdf4ff", border: "#c026d3", font: "#86198f" }, // Muted Fuchsia
+  COMPANY: { bg: "#fdf4ff", border: "#c026d3", font: "#86198f" },
+  FLAG: { bg: "#fff1f2", border: "#e11d48", font: "#9f1239" },        // Muted Rose
+  LOCATION: { bg: "#f0fdf4", border: "#16a34a", font: "#166534" },    // Muted Green
+  EVENT: { bg: "#fffbeb", border: "#d97706", font: "#92400e" },       // Muted Amber
+  ASSET: { bg: "#eff6ff", border: "#2563eb", font: "#1e3a8a" },       // Muted Blue
+  VALUE: { bg: "#ecfdf5", border: "#059669", font: "#064e3b" },       // Muted Emerald
+  CONCEPT: { bg: "#eef2ff", border: "#4f46e5", font: "#312e81" },     // Muted Indigo
+  DEFAULT: { bg: "#f8fafc", border: "#64748b", font: "#334155" },     // Muted Slate
 };
 
 // ── Tiny helpers ───────────────────────────────────────────────────────────
 function Badge({ risk }: { risk: string }) {
-  const colors: Record<string, { bg: string; color: string }> = {
-    CRITICAL: { bg: "rgba(248,81,73,0.15)", color: "#f85149" },
-    HIGH: { bg: "rgba(210,153,34,0.15)", color: "#d97706" },
-    MEDIUM: { bg: "rgba(227,179,65,0.15)", color: "#e3b341" },
-    LOW: { bg: "rgba(86,211,100,0.15)", color: "#56d364" },
-    CLEAN: { bg: "rgba(86,211,100,0.15)", color: "#56d364" },
-  };
-  const c = colors[risk] || colors.CLEAN;
-  return (
-    <span style={{
-      padding: "2px 10px", borderRadius: 4, fontSize: 11, fontWeight: 700,
-      background: c.bg, color: c.color, border: `1px solid ${c.color}44`,
-    }}>{risk}</span>
-  );
+  return <span className={`badge-${risk}`} style={{ padding: "2px 10px", borderRadius: 4, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1 }}>{risk}</span>;
 }
 function Dots() {
   return (
-    <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
-      <span className="thinking-dot" /><span className="thinking-dot" /><span className="thinking-dot" />
+    <span className="ai-waveform">
+      <span />
+      <span />
+      <span />
+      <span />
     </span>
   );
 }
@@ -68,32 +61,14 @@ function Label({ children }: { children: string }) {
 }
 function SevBadge({ sev }: { sev: string }) {
   const s = (sev || "").toUpperCase();
-  const colors: Record<string, { bg: string; color: string }> = {
-    CRITICAL: { bg: "rgba(248,81,73,0.15)", color: "#f85149" },
-    HIGH: { bg: "rgba(210,153,34,0.15)", color: "#d97706" },
-    MEDIUM: { bg: "rgba(227,179,65,0.15)", color: "#e3b341" },
-    LOW: { bg: "rgba(86,211,100,0.15)", color: "#56d364" },
-  };
-  const c = colors[s] || colors.LOW;
-  return (
-    <span style={{
-      fontSize: 10, padding: "2px 7px", borderRadius: 3, fontWeight: 700,
-      background: c.bg, color: c.color, border: `1px solid ${c.color}44`,
-    }}>{s}</span>
-  );
+  return <span className={`badge-${s}`} style={{ fontSize: 10, padding: "2px 7px", borderRadius: 3, fontWeight: 700, letterSpacing: 1 }}>{s}</span>;
 }
 function ToolBadge({ tool }: { tool: string }) {
   const t = (tool || "").toUpperCase();
-  const map: Record<string, { bg: string; color: string }> = {
-    TAVILY: { bg: "rgba(88,166,255,0.15)", color: "#58a6ff" },
-    SERPER: { bg: "rgba(163,113,247,0.15)", color: "#c084fc" },
-    SANCTIONS: { bg: "rgba(86,211,100,0.15)", color: "#56d364" },
-  };
-  const c = map[t] || { bg: "rgba(139,148,158,0.15)", color: "#8b949e" };
   return (
     <span style={{
-      fontSize: 9, padding: "1px 5px", borderRadius: 3, fontWeight: 700, flexShrink: 0,
-      background: c.bg, color: c.color, border: `1px solid ${c.color}44`,
+      fontSize: 9, padding: "2px 6px", borderRadius: 3, fontWeight: 700, flexShrink: 0,
+      background: "var(--surface2)", color: "var(--text)", border: "1px solid var(--border)", letterSpacing: 0.5
     }}>{t}</span>
   );
 }
@@ -192,28 +167,20 @@ function Sidebar({ onRun, running, history, onReplay }: {
         </button>
       </div>
 
-      <div style={{ borderTop: "1px solid var(--border)", padding: "12px 16px", flex: 1, overflowY: "auto" }}>
-        <div style={{ fontSize: 11, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1, marginBottom: 10 }}>
-          History
-        </div>
-        {history.length === 0 && <div style={{ color: "var(--muted)", fontSize: 12 }}>No runs yet.</div>}
-        {history.map(h => (
-          <div key={h.run_id} onClick={() => onReplay(h.run_id)}
-            style={{
-              padding: "8px 10px", marginBottom: 4, borderRadius: 6, cursor: "pointer",
-              background: "var(--bg)", border: "1px solid var(--border)", transition: "border-color 0.15s",
-            }}
-            onMouseEnter={e => (e.currentTarget.style.borderColor = "var(--accent)")}
-            onMouseLeave={e => (e.currentTarget.style.borderColor = "var(--border)")}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontWeight: 600, fontSize: 12 }}>{h.target}</span>
-              <Badge risk={h.overall_risk} />
-            </div>
-            <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>
-              {h.total_flags} flags · {h.total_facts} facts · #{h.run_id.slice(0, 8)}
-            </div>
-          </div>
-        ))}
+      <div style={{ padding: "12px 16px", flex: 1, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
+        <button
+          onClick={() => {
+            const event = new CustomEvent("open-history");
+            window.dispatchEvent(event);
+          }}
+          style={{
+            padding: "10px 0", border: "1px solid var(--border)", borderRadius: 8, fontWeight: 600, fontSize: 13,
+            background: "transparent", color: "var(--text)", cursor: "pointer", transition: "all 0.2s",
+          }}
+          onMouseEnter={e => { e.currentTarget.style.background = "var(--surface2)"; e.currentTarget.style.borderColor = "var(--accent)"; }}
+          onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.borderColor = "var(--border)"; }}>
+          ☰ View History
+        </button>
       </div>
     </aside>
   );
@@ -329,8 +296,8 @@ function AnalystBody({ iter, events, isRunning }: { iter: number; events: Ev[]; 
             {entities.map((e, i) => (
               <span key={i} style={{
                 fontSize: 11, padding: "2px 8px", borderRadius: 4,
-                background: "rgba(88,166,255,0.1)", color: "var(--clean)",
-                border: "1px solid rgba(88,166,255,0.2)",
+                background: "var(--surface2)", color: "var(--text)",
+                border: "1px solid var(--border)",
               }}>+ {e.name as string} <span style={{ color: "var(--muted)", fontSize: 10 }}>({e.entity_type as string})</span></span>
             ))}
           </div>
@@ -368,8 +335,8 @@ function EvaluatorBody({ iter, events, isRunning }: { iter: number; events: Ev[]
       {flags.map((fl, i) => (
         <div key={i} className="animate-fade-in" style={{
           marginBottom: 6, padding: "8px 10px", borderRadius: 6, fontSize: 12,
-          background: "rgba(248,81,73,0.06)", border: "1px solid rgba(248,81,73,0.2)",
-          borderLeft: "3px solid var(--critical)",
+          background: "var(--bg)", border: "1px solid var(--border)",
+          borderLeft: "3px solid var(--text)",
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3 }}>
             <SevBadge sev={fl.severity as string} />
@@ -382,11 +349,11 @@ function EvaluatorBody({ iter, events, isRunning }: { iter: number; events: Ev[]
       {decision && (
         <div style={{
           marginTop: 8, padding: "8px 10px", borderRadius: 6,
-          background: decision === "CONTINUE" ? "rgba(63,185,80,0.08)" : "rgba(88,166,255,0.08)",
-          border: `1px solid ${decision === "CONTINUE" ? "rgba(63,185,80,0.25)" : "rgba(88,166,255,0.25)"}`,
+          background: "var(--surface2)",
+          border: "1px solid var(--border)",
           fontSize: 12,
         }}>
-          <span style={{ fontWeight: 700, color: decision === "CONTINUE" ? "var(--low)" : "var(--accent)" }}>
+          <span style={{ fontWeight: 700, color: "var(--text)" }}>
             {decision === "CONTINUE" ? "▶ CONTINUE" : "■ STOP — Investigation complete"}
           </span>
           {routing.length > 0 && decision === "CONTINUE" && (
@@ -450,17 +417,17 @@ function AgentCard({ agent, iter, events }: { agent: keyof typeof AGENT_META; it
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           {agent === "analyst" && facts.length > 0 && (
-            <span style={{ fontSize: 11, padding: "1px 7px", borderRadius: 4, background: "rgba(86,211,100,0.12)", color: "var(--low)" }}>
+            <span style={{ fontSize: 11, padding: "1px 7px", borderRadius: 4, background: "var(--surface2)", color: "var(--text)", border: "1px solid var(--border)" }}>
               +{facts.length} facts
             </span>
           )}
           {agent === "evaluator" && flags.length > 0 && (
-            <span style={{ fontSize: 11, padding: "1px 7px", borderRadius: 4, background: "rgba(248,81,73,0.12)", color: "var(--critical)" }}>
+            <span style={{ fontSize: 11, padding: "1px 7px", borderRadius: 4, background: "var(--text)", color: "var(--surface)", border: "1px solid var(--text)" }}>
               {flags.length} flags
             </span>
           )}
           {agent === "analyst" && entities.length > 0 && (
-            <span style={{ fontSize: 11, padding: "1px 7px", borderRadius: 4, background: "rgba(88,166,255,0.12)", color: "var(--clean)" }}>
+            <span style={{ fontSize: 11, padding: "1px 7px", borderRadius: 4, background: "var(--surface2)", color: "var(--text)", border: "1px solid var(--border)" }}>
               +{entities.length} entities
             </span>
           )}
@@ -550,14 +517,14 @@ function LLMCallsPanel({ events }: { events: Ev[] }) {
             {isExp && (
               <div style={{ borderTop: "1px solid var(--border)" }}>
                 {/* Full prompt */}
-                <div style={{ padding: "6px 10px", background: "var(--surface2)", fontSize: 10, color: "#a371f7", fontWeight: 600, textTransform: "uppercase", letterSpacing: 1 }}>
+                <div style={{ padding: "6px 10px", background: "var(--surface2)", fontSize: 10, color: "var(--text)", fontWeight: 600, textTransform: "uppercase", letterSpacing: 1 }}>
                   ↓ INPUT TO LLM ({fullPrompt.length.toLocaleString()} chars)
                 </div>
                 <pre style={{ fontSize: 11, padding: "8px 12px", background: "var(--bg)", overflowX: "auto", color: "var(--text)", whiteSpace: "pre-wrap", wordBreak: "break-word", maxHeight: 320, overflowY: "auto", margin: 0 }}>
                   {fullPrompt || "(no prompt captured)"}
                 </pre>
                 {/* Full output */}
-                <div style={{ padding: "6px 10px", background: "var(--surface2)", fontSize: 10, color: "#3fb950", fontWeight: 600, textTransform: "uppercase", letterSpacing: 1, borderTop: "1px solid var(--border)" }}>
+                <div style={{ padding: "6px 10px", background: "var(--surface2)", fontSize: 10, color: "var(--text)", fontWeight: 600, textTransform: "uppercase", letterSpacing: 1, borderTop: "1px solid var(--border)" }}>
                   ↑ OUTPUT FROM LLM ({fullOutput.length.toLocaleString()} chars)
                 </div>
                 <pre style={{ fontSize: 11, padding: "8px 12px", background: "var(--bg)", overflowX: "auto", color: "var(--text)", whiteSpace: "pre-wrap", wordBreak: "break-word", maxHeight: 320, overflowY: "auto", margin: 0 }}>
@@ -574,10 +541,10 @@ function LLMCallsPanel({ events }: { events: Ev[] }) {
 
 // ── Dev View ───────────────────────────────────────────────────────────────
 const EV_COLORS: Record<string, string> = {
-  iteration_start: "#58a6ff", agent_start: "#a371f7", agent_end: "#8b949e",
-  agent_log: "#c9d1d9", query_executed: "#388bfd", fact_found: "#56d364",
-  flag_found: "#f85149", entity_found: "#e3b341", llm_input: "#a371f7",
-  llm_output: "#3fb950", next_queries: "#ff7b72", complete: "#56d364", error: "#f85149",
+  iteration_start: "#0ea5e9", agent_start: "#8b5cf6", agent_end: "#64748b",
+  agent_log: "#94a3b8", query_executed: "#0284c7", fact_found: "#10b981",
+  flag_found: "#ef4444", entity_found: "#f59e0b", llm_input: "#a855f7",
+  llm_output: "#22c55e", next_queries: "#f43f5e", complete: "#10b981", error: "#ef4444",
 };
 
 function DevView({ events }: { events: Ev[] }) {
@@ -651,10 +618,10 @@ function DevView({ events }: { events: Ev[] }) {
               return (
                 <div key={i} style={{ marginBottom: 8, padding: "6px 8px", background: "var(--bg)", borderRadius: 6, border: "1px solid var(--border)", fontSize: 11 }}>
                   <span style={{ color: "var(--muted)" }}>Iter {nq.iteration}: </span>
-                  <span style={{ color: "var(--low)", fontWeight: 600 }}>CONTINUE</span>
+                  <span style={{ color: "var(--text)", fontWeight: 600 }}>CONTINUE</span>
                   <span style={{ color: "var(--muted)" }}> — {qs.length} queries injected into Agent 1</span>
                   {qs.map((q, j) => (
-                    <div key={j} style={{ color: "var(--accent)", marginTop: 3, paddingLeft: 8 }}>→ {q}</div>
+                    <div key={j} style={{ color: "var(--text)", marginTop: 3, paddingLeft: 8 }}>→ {q}</div>
                   ))}
                 </div>
               );
@@ -737,12 +704,12 @@ function Graph({ graph }: { graph: { nodes: unknown[]; edges: unknown[] } }) {
         id: nd.id,
         label: nd.name as string,
         title: `${ntype}\n${nd.name}`,
-        color: { background: c.bg, border: c.border, highlight: { background: c.bg, border: c.font } },
-        font: { color: c.font, size: isPrimary ? 15 : 11, face: "monospace" },
-        size: isPrimary ? 32 : 18,
-        shape: isPrimary ? "star" : ntype === "FLAG" ? "diamond" : ntype === "ORGANIZATION" || ntype === "COMPANY" ? "box" : "dot",
-        borderWidth: isPrimary ? 3 : 1.5,
-        shadow: isPrimary ? { enabled: true, color: c.border + "88", size: 12 } : false,
+        color: { background: c.bg, border: c.border, highlight: { background: "#fafafa", border: "#000000" } },
+        font: { color: c.font, size: isPrimary ? 14 : 11, face: "Inter, sans-serif", multi: "html" },
+        size: isPrimary ? 28 : 16,
+        shape: isPrimary ? "hexagon" : ntype === "FLAG" ? "diamond" : "dot",
+        borderWidth: isPrimary ? 2 : 1,
+        shadow: isPrimary ? { enabled: true, color: "rgba(0,0,0,0.1)", size: 10 } : false,
       };
     }));
 
@@ -753,12 +720,12 @@ function Graph({ graph }: { graph: { nodes: unknown[]; edges: unknown[] } }) {
         from: e.from,
         to: e.to,
         label: e.relation as string,
-        font: { color: "#8b949e", size: 9, face: "monospace", align: "middle" },
-        color: { color: "#484f58", highlight: "#a371f7", opacity: 0.7 + conf * 0.3 },
-        width: Math.max(1, conf * 3),
-        arrows: { to: { enabled: true, scaleFactor: 0.6 } },
-        smooth: { type: "curvedCW", roundness: 0.2 },
-        dashes: conf < 0.5,
+        font: { color: "#71717a", size: 9, face: "Inter, sans-serif", align: "middle" },
+        color: { color: "#d4d4d8", highlight: "#18181b", opacity: 0.5 + conf * 0.5 },
+        width: Math.max(1, conf * 2),
+        arrows: { to: { enabled: true, scaleFactor: 0.5 } },
+        smooth: { type: "curvedCW", roundness: 0.15 },
+        dashes: conf < 0.6,
       };
     }));
 
@@ -779,10 +746,10 @@ function Graph({ graph }: { graph: { nodes: unknown[]; edges: unknown[] } }) {
 
   return (
     <div style={{ position: "relative" }}>
-      <div ref={ref} style={{ width: "100%", height: 440, border: "1px solid var(--border)", borderRadius: 8, background: "#0d1117" }} />
+      <div ref={ref} style={{ width: "100%", height: 440, border: "1px solid var(--border)", borderRadius: 8, background: "var(--bg)" }} />
       <div style={{
         position: "absolute", bottom: 10, right: 10, display: "flex", flexDirection: "column", gap: 4,
-        background: "rgba(13,17,23,0.85)", borderRadius: 6, padding: "6px 10px", border: "1px solid var(--border)",
+        background: "var(--surface)", borderRadius: 6, padding: "6px 10px", border: "1px solid var(--border)", boxShadow: "0 2px 10px rgba(0,0,0,0.05)"
       }}>
         {Object.entries(NODE_COLORS).filter(([k]) => k !== "DEFAULT").map(([type, c]) => (
           <div key={type} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 10 }}>
@@ -849,33 +816,40 @@ function Report({ ev }: { ev: Ev }) {
       {facts.length > 0 && (
         <div>
           <div style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)", marginBottom: 10, textTransform: "uppercase", letterSpacing: 1 }}>Key Facts ({facts.length})</div>
-          <div style={{ overflowX: "auto" }}>
+          <div style={{ overflowX: "auto", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, boxShadow: "0 1px 3px rgba(0,0,0,0.02)" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
               <thead>
                 <tr style={{ background: "var(--surface2)" }}>
-                  {["Subject", "Relation", "Object", "Conf.", "Source"].map(h => (
-                    <th key={h} style={{ padding: "7px 10px", textAlign: "left", color: "var(--muted)", borderBottom: "1px solid var(--border)", fontWeight: 500 }}>{h}</th>
+                  {["Subject", "Relation", "Object", "Confidence", "Quote", "Source"].map(h => (
+                    <th key={h} style={{ padding: "10px 14px", textAlign: "left", color: "var(--muted)", borderBottom: "1px solid var(--border)", fontWeight: 600 }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {facts.slice(0, 30).map((f, i) => {
+                {facts.slice(0, 50).map((f, i) => {
                   const pct = Math.round(((f.confidence as number) || 0) * 100);
+                  const quote = (f.quote as string) || "-";
+                  const sourceStr = (f.source_url || f.source) as string;
                   return (
-                    <tr key={i} style={{ borderBottom: "1px solid var(--border)" }}
-                      onMouseEnter={e => (e.currentTarget.style.background = "var(--surface)")}
+                    <tr key={i} className="animate-fade-in" style={{ borderBottom: "1px solid var(--border)", transition: "background 0.15s" }}
+                      onMouseEnter={e => (e.currentTarget.style.background = "var(--surface2)")}
                       onMouseLeave={e => (e.currentTarget.style.background = "transparent")}>
-                      <td style={{ padding: "7px 10px", fontWeight: 500 }}>{f.subject as string}</td>
-                      <td style={{ padding: "7px 10px", color: "var(--muted)" }}>{f.relation as string}</td>
-                      <td style={{ padding: "7px 10px" }}>{f.object as string}</td>
-                      <td style={{ padding: "7px 10px", whiteSpace: "nowrap" }}>
-                        <span style={{ color: pct >= 90 ? "var(--low)" : pct >= 70 ? "var(--medium)" : "var(--muted)" }}>{pct}%</span>
+                      <td style={{ padding: "12px 14px", fontWeight: 600, color: "var(--text)", verticalAlign: "top" }}>{f.subject as string}</td>
+                      <td style={{ padding: "12px 14px", color: "var(--muted)", fontStyle: "italic", verticalAlign: "top" }}>{f.relation as string}</td>
+                      <td style={{ padding: "12px 14px", color: "var(--text)", verticalAlign: "top", wordBreak: "break-word" }}>{f.object as string}</td>
+                      <td style={{ padding: "12px 14px", verticalAlign: "top" }}>
+                        <span style={{ background: "var(--bg)", border: "1px solid var(--border)", padding: "2px 6px", borderRadius: 4, color: "var(--muted)" }}>{pct}%</span>
                       </td>
-                      <td style={{ padding: "7px 10px" }}>
-                        <a href={f.source as string} target="_blank" rel="noreferrer"
-                          style={{ color: "var(--accent)", fontSize: 11 }}>
-                          {(f.source as string)?.replace("https://", "").slice(0, 38)}…
-                        </a>
+                      <td style={{ padding: "12px 14px", color: "var(--muted)", verticalAlign: "top", maxWidth: 200, fontSize: 11 }}>
+                        {quote !== "-" ? `"${quote.length > 80 ? quote.slice(0, 80) + "..." : quote}"` : "-"}
+                      </td>
+                      <td style={{ padding: "12px 14px", verticalAlign: "top" }}>
+                        {sourceStr ? (
+                          <a href={sourceStr} target="_blank" rel="noreferrer"
+                            style={{ color: "var(--text)", textDecoration: "underline", fontSize: 11 }}>
+                            Link
+                          </a>
+                        ) : "-"}
                       </td>
                     </tr>
                   );
@@ -885,6 +859,68 @@ function Report({ ev }: { ev: Ev }) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// ── History Modal ──────────────────────────────────────────────────────────
+function HistoryModal({
+  open, onClose, history, onReplay, onDelete
+}: {
+  open: boolean; onClose: () => void; history: HistoryItem[];
+  onReplay: (id: string) => void; onDelete: (id: string) => void;
+}) {
+  if (!open) return null;
+
+  return (
+    <div style={{
+      position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
+      background: "rgba(0,0,0,0.7)", zIndex: 9999,
+      display: "flex", alignItems: "center", justifyContent: "center",
+      backdropFilter: "blur(4px)", animation: "fade-in 0.2s ease"
+    }} onClick={onClose}>
+      <div style={{
+        background: "var(--bg)", width: "80%", maxWidth: 800, maxHeight: "80vh",
+        borderRadius: 12, border: "1px solid var(--border)", display: "flex", flexDirection: "column",
+        boxShadow: "0 25px 50px -12px var(--accent-glow)", animation: "slide-in 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
+      }} onClick={e => e.stopPropagation()}>
+        <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <h2 style={{ fontSize: 18, fontWeight: 600, color: "var(--text)" }}>Run History</h2>
+          <button onClick={onClose} style={{ background: "transparent", border: "none", color: "var(--muted)", cursor: "pointer", fontSize: 24, lineHeight: 1 }}>×</button>
+        </div>
+        <div style={{ padding: 20, overflowY: "auto", flex: 1 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <thead>
+              <tr style={{ borderBottom: "2px solid var(--border)", textAlign: "left", color: "var(--muted)" }}>
+                <th style={{ padding: "8px 12px", fontWeight: 600 }}>Run ID</th>
+                <th style={{ padding: "8px 12px", fontWeight: 600 }}>Target</th>
+                <th style={{ padding: "8px 12px", fontWeight: 600 }}>Risk</th>
+                <th style={{ padding: "8px 12px", fontWeight: 600 }}>Flags / Facts</th>
+                <th style={{ padding: "8px 12px", fontWeight: 600 }}>Date</th>
+                <th style={{ padding: "8px 12px", fontWeight: 600, textAlign: "right" }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {history.map(h => (
+                <tr key={h.run_id} style={{ borderBottom: "1px solid var(--border)", transition: "background 0.2s" }} onMouseEnter={e => e.currentTarget.style.background = "var(--surface)"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
+                  <td style={{ padding: "12px", color: "var(--muted)", fontFamily: "monospace" }}>#{h.run_id}</td>
+                  <td style={{ padding: "12px", fontWeight: 500, color: "var(--text)" }}>{h.target}</td>
+                  <td style={{ padding: "12px" }}><Badge risk={h.overall_risk} /></td>
+                  <td style={{ padding: "12px", color: "var(--muted)" }}>{h.total_flags} flags / {h.total_facts} facts</td>
+                  <td style={{ padding: "12px", color: "var(--muted)" }}>{h.ts ? new Date(h.ts * 1000).toLocaleDateString() : "-"}</td>
+                  <td style={{ padding: "12px", textAlign: "right" }}>
+                    <button onClick={() => { onReplay(h.run_id); onClose(); }} style={{ padding: "6px 12px", background: "var(--accent)", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontSize: 12, marginRight: 8, fontWeight: 500 }}>View</button>
+                    <button onClick={() => onDelete(h.run_id)} style={{ padding: "6px 12px", background: "transparent", color: "var(--critical)", border: "1px solid var(--critical)", borderRadius: 6, cursor: "pointer", fontSize: 12, fontWeight: 500 }}>Delete</button>
+                  </td>
+                </tr>
+              ))}
+              {history.length === 0 && (
+                <tr><td colSpan={6} style={{ padding: 20, textAlign: "center", color: "var(--muted)" }}>No runs found.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }
@@ -899,12 +935,27 @@ export default function Page() {
   const esRef = useRef<EventSource | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
+  const [historyOpen, setHistoryOpen] = useState(false);
+
+  useEffect(() => {
+    const handler = () => setHistoryOpen(true);
+    window.addEventListener("open-history", handler);
+    return () => window.removeEventListener("open-history", handler);
+  }, []);
+
   const loadHistory = useCallback(async () => {
     try {
       const r = await fetch(`${API}/api/history`);
       if (r.ok) setHistory(await r.json());
     } catch { /* ignore */ }
   }, []);
+
+  const handleDelete = useCallback(async (run_id: string) => {
+    try {
+      await fetch(`${API}/api/runs/${run_id}`, { method: "DELETE" });
+      loadHistory();
+    } catch { /* ignore */ }
+  }, [loadHistory]);
 
   useEffect(() => { loadHistory(); }, [loadHistory]);
 
@@ -1006,6 +1057,14 @@ export default function Page() {
           )}
         </div>
       </main>
+
+      <HistoryModal
+        open={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        history={history}
+        onReplay={handleReplay}
+        onDelete={handleDelete}
+      />
     </div>
   );
 }

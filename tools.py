@@ -97,7 +97,7 @@ def sanctions_check(name: str) -> str:
         data    = resp.json()
         results = data.get("responses", {}).get("q1", {}).get("results", [])
         if not results:
-            return ""
+            return f"No sanctions match found for '{name}'."
         lines = [f"SANCTIONS HIT for '{name}':"]
         for r in results[:3]:
             caption  = r.get("caption", "")
@@ -107,7 +107,7 @@ def sanctions_check(name: str) -> str:
         return "\n".join(lines)
     except Exception as e:
         log.warning(f"sanctions_check failed ({name}): {e}")
-        return ""
+        return f"Sanctions check failed for '{name}': {str(e)}"
 
 
 def _fetch(url: str) -> str:
